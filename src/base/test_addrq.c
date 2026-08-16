@@ -17,8 +17,8 @@ void kernel(int * a, int cnt) {
 int main(int argc, char** argv) {
     int a[100] = {1};
 	kernel(a, 100);
-//    for (int i = 0; i < 5; ++i) {
-//        assert(a[i] == i);
-//    }
+	for (int i = 0; i < 100; ++i) {
+		assert(a[i] == 100);
+	}
 	return 0;
 }

@@ -13,6 +13,7 @@ void kernel(int A[1024], int b[1024]) {
 }
 
 #include <stdlib.h>
+#include <assert.h>
 
 int main(void){
       int A[1024], b[1024];
@@ -22,5 +23,24 @@ int main(void){
         b[j] = rand()%1024;
       }
 
+      int A_pre[1024];
+      int b_pre[1024];
+      for(int j = 0; j < 1024; ++j) {
+        A_pre[j] = A[j];
+        b_pre[j] = b[j];
+      }
+
       kernel(A, b);
+
+      int expected[1024];
+      for(int j = 0; j < 1024; ++j) expected[j] = A_pre[j];
+      for (int i = 0; i < 1000; i++) {
+        int d = expected[i];
+        if (d > 0)
+          expected[b_pre[i]] = g(d);
+      }
+
+      for (int i = 0; i < 1024; i++) {
+        assert(A[i] == expected[i]);
+      }
 }

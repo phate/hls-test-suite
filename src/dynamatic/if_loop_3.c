@@ -4,6 +4,7 @@
 //------------------------------------------------------------------------
 
 #include <stdlib.h>
+#include <assert.h>
 #include "if_loop_3.h"
 
 int kernel(in_int_t a[100], in_int_t b[100], in_int_t n) {
@@ -41,6 +42,7 @@ int main(void){
 
 	//for(int i = 0; i < AMOUNT_OF_TEST; ++i){
 	int i = 0; 
-	kernel(a[i], b[i], n[i]);
+	int result = kernel(a[i], b[i], n[i]);
+	assert(result == 1000);
 	//}
 }

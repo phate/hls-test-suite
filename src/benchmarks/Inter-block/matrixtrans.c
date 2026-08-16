@@ -6,10 +6,6 @@ typedef int inout_int_t;
 // vectorProcess
 //------------------------------------------------------------------------
 
-// SEPARATOR_FOR_MAIN
-
-#include <stdlib.h>
-
 #define N 32768
 void kernel(in_int_t array_0[8192], in_int_t array_1[8192],
                  in_int_t array_2[8192], in_int_t array_3[8192],
@@ -53,6 +49,11 @@ loop_7:
     results_7[i] = array_7[i];
 }
 
+// SEPARATOR_FOR_MAIN
+
+#include <stdlib.h>
+#include <assert.h>
+
 int main() {
   int array_0[8192], array_1[8192], array_2[8192], array_3[8192], array_4[8192],
       array_5[8192], array_6[8192], array_7[8192];
@@ -73,6 +74,18 @@ int main() {
   kernel(array_0, array_1, array_2, array_3, array_4, array_5, array_6,
               array_7, results_0, results_1, results_2, results_3, results_4,
               results_5, results_6, results_7);
+
+  // Verify: each block should be an identity copy of input (all 8 blocks)
+  for (int i = 0; i < 8192; i++) {
+    assert(results_0[i] == array_0[i]);
+    assert(results_1[i] == array_1[i]);
+    assert(results_2[i] == array_2[i]);
+    assert(results_3[i] == array_3[i]);
+    assert(results_4[i] == array_4[i]);
+    assert(results_5[i] == array_5[i]);
+    assert(results_6[i] == array_6[i]);
+    assert(results_7[i] == array_7[i]);
+  }
 
   return 0;
 }

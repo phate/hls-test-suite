@@ -10,8 +10,50 @@ typedef int inout_int_t;
 // SEPARATOR_FOR_MAIN
 
 #include <stdlib.h>
+#include <assert.h>
 
 #define N 32768
+
+// Reference LOS: Bresenham-like traversal to (32, 32)
+static int los_ref(in_int_t obstacles[1024], int x_pixel, int y_pixel) {
+  int sight = 1;
+  int x0 = x_pixel;
+  int y0 = y_pixel;
+  int sx, dx, sy, dy;
+  if (x0 < 32) {
+    sx = 1;
+    dx = 32 - x0;
+  } else {
+    sx = -1;
+    dx = x0 - 32;
+  }
+
+  if (y0 < 32) {
+    sy = 1;
+    dy = 32 - y0;
+  } else {
+    sy = -1;
+    dy = y0 - 32;
+  }
+
+  int err = dx - dy;
+
+  while (1) {
+    if (!(x0 == 32 && y0 == 32) && obstacles[y0 * 64 + x0] == 1) sight = 0;
+    if ((x0 == 32 && y0 == 32) || sight == 0) break;
+    int e2 = 2 * err;
+    if (e2 > -dy) {
+      err = err - dy;
+      x0 = x0 + sx;
+    }
+
+    if (e2 < dx) {
+      err = err + dx;
+      y0 = y0 + sy;
+    }
+  }
+  return sight;
+}
 
 void kernel(in_int_t obstacles_0[1024], in_int_t obstacles_1[1024],
          in_int_t obstacles_2[1024], in_int_t obstacles_3[1024],
@@ -420,6 +462,19 @@ int main() {
   kernel(obstacles_0, obstacles_1, obstacles_2, obstacles_3, obstacles_4,
       obstacles_5, obstacles_6, obstacles_7, results_0, results_1, results_2,
       results_3, results_4, results_5, results_6, results_7);
+
+  // Verify all blocks against reference
+  int* results[] = {results_0, results_1, results_2, results_3,
+                    results_4, results_5, results_6, results_7};
+  int* obs[]   = {obstacles_0, obstacles_1, obstacles_2, obstacles_3,
+                  obstacles_4, obstacles_5, obstacles_6, obstacles_7};
+  for (int b = 0; b < 8; b++) {
+    for (int y = 0; y < 16; y++) {
+      for (int x = 0; x < 64; x++) {
+        assert(results[b][y * 64 + x] == los_ref(obs[b], x, y));
+      }
+    }
+  }
 
   return 0;
 }

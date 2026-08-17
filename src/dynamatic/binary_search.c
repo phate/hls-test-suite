@@ -33,11 +33,20 @@ int kernel(in_int_t search, in_int_t a[N]) {
   return done;
 }
 
+// SEPARATOR_FOR_MAIN
+
+#include <stdio.h>
+#include <assert.h>
+
 int main(void) {
   in_int_t search = 55;
   in_int_t a[N];
   for (int i = 0; i < N; i++)
     a[i] = i;
-  kernel(search, a);
+
+  int result = kernel(search, a);
+  printf("%i\n", result);
+  assert(result == 55);
+
   return 0;
 }

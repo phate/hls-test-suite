@@ -81,7 +81,12 @@ cycle-compare/%: $(HLS_TEST_BUILD)/%.hls.log $(HLS_TEST_SRC)/%.cycles
 # Compile the program using gcc, execute it, and place its output in %.gcc.log
 $(HLS_TEST_BUILD)/%.gcc.log: $(HLS_TEST_SRC)/%.c
 	@printf '$(BLUE)Building with gcc: $(NC)%s\n' "$*"
-	@gcc $(HLS_TEST_SRC)/$*.c -o $(HLS_TEST_BUILD)/$*.gcc
+
+#   Ensure target folder exists
+	@mkdir -p $(@D)
+
+#   Compile and execute the program using gcc, place output in %.gcc.log
+	@gcc $(GCC_EXTRA_FLAGS) $(HLS_TEST_SRC)/$*.c $(GCC_ADDITIONAL_SRC) -o $(HLS_TEST_BUILD)/$*.gcc
 	@cd $(@D) && ./$(*F).gcc > $(@F)
 
 # Compares the output from running the given test using HLS + verilator, to running it with gcc
@@ -194,7 +199,13 @@ HLS_TEST_POLYBENCH_FILES = \
 	polybench/correlation \
 	polybench/jacobi_1d \
 
+.PHONY: hls-test-polybench-gcc
+hls-test-polybench-gcc: GCC_EXTRA_FLAGS = -I$(HLS_TEST_SRC)/polybench -DDATA_TYPE_IS_INT -DPOLYBENCH_DUMP_ARRAYS -DBYPASS_CHECKS -DPOLYBENCH_USE_C99_PROTO -DMINI_DATASET
+hls-test-polybench-gcc: GCC_ADDITIONAL_SRC = $(HLS_TEST_SRC)/polybench/polybench.c
+hls-test-polybench-gcc: $(patsubst %, $(HLS_TEST_BUILD)/%.gcc.log, $(HLS_TEST_POLYBENCH_FILES))
+
 .PHONY: hls-test-polybench
+hls-test-polybench: hls-test-polybench-gcc
 hls-test-polybench: HLS_TEST_ADDITIONAL_SRC = $(HLS_TEST_SRC)/polybench/polybench.c
 hls-test-polybench: HLS_TEST_ADDITIONAL_FLAGS = -I$(HLS_TEST_SRC)/polybench -D=DATA_TYPE_IS_INT -D=POLYBENCH_DUMP_ARRAYS -D=POLYBENCH_USE_C99_PROTO -D=MINI_DATASET
 hls-test-polybench: $(patsubst %, hls-test/%, $(HLS_TEST_POLYBENCH_FILES))

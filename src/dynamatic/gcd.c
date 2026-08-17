@@ -25,19 +25,31 @@ int kernel(in_int_t a, in_int_t b) {
   while ((b & 1) == 0)
     b >>= 1;
 
-  // Now in0 and in1 are both odd. Swap if necessary so in0 <= in1, then set in1
-  // = in1 - in0 (which is even).
-  while (b > 0 && ((b & 1) == 0)) {
-    b = b - a;
+  // Now in0 and in1 are both odd. Use subtractive GCD on the odd parts only —
+  // these are much smaller than the originals so this loop terminates quickly.
+  while (a != b) {
+    if (a > b)
+      a = a - b;
+    else
+      b = b - a;
   }
 
   // Restore common factors of 2
   return a << k;
 }
 
+// SEPARATOR_FOR_MAIN
+
+#include <stdio.h>
+#include <assert.h>
+
 int main(void) {
   in_int_t a = 7966496;
   in_int_t b = 314080416;
-  kernel(a, b);
+
+  int result = kernel(a, b);
+  printf("%i\n", result);
+  assert(result == 32);
+
   return 0;
 }
